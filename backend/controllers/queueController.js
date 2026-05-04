@@ -78,7 +78,9 @@ exports.joinQueue = async (req, res) => {
       return res.status(404).json({ message: 'Queue not found' });
     }
 
-    if (queue.members.includes(userId)) {
+    const uid = String(userId);
+    const already = queue.members.some((m) => String(m) === uid);
+    if (already) {
       return res.status(400).json({ message: 'Already in queue' });
     }
 

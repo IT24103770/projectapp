@@ -1,8 +1,8 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Platform } from 'react-native';
+import { getApiBaseUrl } from './apiBase';
 
-const API_URL = Platform.OS === 'web' ? 'http://localhost:5002/api' : 'http://10.0.2.2:5002/api';
+const API_URL = getApiBaseUrl();
 
 export const login = async (email, password) => {
   try {

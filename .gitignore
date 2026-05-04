@@ -1,0 +1,7 @@
+# Secrets — copy backend/.env.example to backend/.env
+backend/.env
+.env
+.env.local
+
+node_modules/
+.expo/

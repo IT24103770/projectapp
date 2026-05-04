@@ -33,7 +33,11 @@ const Login = () => {
         router.replace('/dashboard');
       }
     } catch (err: any) {
-      const msg = err.response?.data?.message || 'Login failed';
+      let msg = err.response?.data?.message || 'Login failed';
+      if (!err.response && (err.message === 'Network Error' || err.code === 'ERR_NETWORK')) {
+        msg =
+          'Cannot reach the server. Use the same Wi‑Fi as your PC, ensure the backend is running on port 5002, and try again.';
+      }
       setError(msg);
     } finally {
       setLoading(false);
@@ -63,7 +67,7 @@ const Login = () => {
 
         <View style={styles.form}>
           <View style={styles.inputGroup}>
-            <Text style={[styles.label, { color: theme.colors.text }]}>Username</Text>
+            <Text style={[styles.label, { color: theme.colors.text }]}>Email or username</Text>
             <View style={[
               styles.inputWrapper, 
               { borderColor: isFocused === 'user' ? theme.colors.iconWrapBg : theme.colors.headerBorder }
@@ -71,7 +75,7 @@ const Login = () => {
               <MaterialCommunityIcons name="account" size={20} color={isFocused === 'user' ? theme.colors.iconWrapBg : theme.colors.subText} />
               <TextInput
                 style={[styles.input, { color: theme.colors.text }]}
-                placeholder="Enter username"
+                placeholder="Email or username"
                 placeholderTextColor={theme.colors.subText}
                 value={username}
                 onChangeText={setUsername}

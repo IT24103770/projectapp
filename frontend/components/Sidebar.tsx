@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
 import { useTheme } from '../context/ThemeContext';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -12,6 +12,7 @@ const Sidebar = () => {
   const menuItems = [
     { title: 'Dashboard', icon: 'view-dashboard', href: '/admin' },
     { title: 'Create Announcement', icon: 'bullhorn-plus', href: '/create-announcement' },
+    { title: 'Feedback & insights', icon: 'star-circle-outline', href: '/feedback' },
     { title: 'Home', icon: 'home', href: '/dashboard' },
   ];
 

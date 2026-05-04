@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, SafeAreaView, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, SafeAreaView, ActivityIndicator, RefreshControl, TextInput } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import Navbar from '../components/Navbar';
 import AnnouncementCard from '../components/AnnouncementCard';
 import { getAllNotifications } from '../services/notificationService';
-import { getAllQueues, joinQueue } from '../services/queueService';
+import { getAllQueues, joinQueue, createQueue } from '../services/queueService';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { TouchableOpacity, Alert, Platform } from 'react-native';
 
@@ -14,12 +14,22 @@ const UserDashboard = () => {
   const [queues, setQueues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [newQueueName, setNewQueueName] = useState('');
+  const [newQueueDetails, setNewQueueDetails] = useState('');
+  const [queueFormError, setQueueFormError] = useState('');
+  const [creatingQueue, setCreatingQueue] = useState(false);
 
   const fetchAllData = async () => {
     try {
       const [annRes, queueRes] = await Promise.all([getAllNotifications(), getAllQueues()]);
-      setAnnouncements(annRes.data || annRes);
-      setQueues(queueRes.data || queueRes);
+      const annPayload = annRes;
+      const annList = Array.isArray(annPayload?.data)
+        ? annPayload.data
+        : Array.isArray(annPayload)
+          ? annPayload
+          : [];
+      setAnnouncements(annList);
+      setQueues(Array.isArray(queueRes?.data) ? queueRes.data : []);
     } catch (error) {
       console.error('Failed to fetch data:', error);
     } finally {
@@ -50,6 +60,28 @@ const UserDashboard = () => {
     fetchAllData();
   };
 
+  const handleCreateQueue = async () => {
+    setQueueFormError('');
+    if (!newQueueName.trim() || !newQueueDetails.trim()) {
+      setQueueFormError('Enter a name and details for the queue.');
+      return;
+    }
+    setCreatingQueue(true);
+    try {
+      await createQueue({ name: newQueueName.trim(), details: newQueueDetails.trim() });
+      setNewQueueName('');
+      setNewQueueDetails('');
+      await fetchAllData();
+      if (Platform.OS === 'web') window.alert('Queue created.');
+      else Alert.alert('Success', 'Queue created.');
+    } catch (error: any) {
+      const msg = error.response?.data?.message || 'Could not create queue';
+      setQueueFormError(msg);
+    } finally {
+      setCreatingQueue(false);
+    }
+  };
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <Navbar />
@@ -62,6 +94,37 @@ const UserDashboard = () => {
         <View style={styles.welcomeSection}>
           <Text style={[styles.welcomeText, { color: theme.colors.text }]}>Welcome, User 👋</Text>
           <Text style={[styles.subtitle, { color: theme.colors.subText }]}>Stay updated with the latest announcements</Text>
+        </View>
+
+        <View style={[styles.createQueueSection, { backgroundColor: theme.colors.card }]}>
+          <Text style={[styles.createQueueTitle, { color: theme.colors.text }]}>Add a queue</Text>
+          <Text style={[styles.createQueueHint, { color: theme.colors.subText }]}>
+            Create a service desk queue so others can join and leave feedback.
+          </Text>
+          <TextInput
+            style={[styles.input, { color: theme.colors.text, borderColor: theme.colors.headerBorder }]}
+            placeholder="Queue name"
+            placeholderTextColor={theme.colors.subText}
+            value={newQueueName}
+            onChangeText={setNewQueueName}
+          />
+          <TextInput
+            style={[styles.input, styles.inputMultiline, { color: theme.colors.text, borderColor: theme.colors.headerBorder }]}
+            placeholder="What is this queue for?"
+            placeholderTextColor={theme.colors.subText}
+            value={newQueueDetails}
+            onChangeText={setNewQueueDetails}
+            multiline
+          />
+          {queueFormError ? <Text style={styles.formError}>{queueFormError}</Text> : null}
+          <TouchableOpacity
+            style={[styles.createQueueBtn, { backgroundColor: theme.colors.iconWrapBg }, creatingQueue && { opacity: 0.7 }]}
+            onPress={handleCreateQueue}
+            disabled={creatingQueue}
+          >
+            <MaterialCommunityIcons name="plus-circle-outline" size={20} color="#fff" />
+            <Text style={styles.createQueueBtnText}>{creatingQueue ? 'Creating…' : 'Create queue'}</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.sectionHeader}>
@@ -203,7 +266,53 @@ const styles = StyleSheet.create({
   emptyContainer: {
     padding: 50,
     alignItems: 'center',
-  }
+  },
+  createQueueSection: {
+    padding: 18,
+    borderRadius: 14,
+    marginBottom: 24,
+    gap: 10,
+    ...Platform.select({
+      web: { boxShadow: '0 2px 10px rgba(0,0,0,0.06)' },
+    }),
+  },
+  createQueueTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+  },
+  createQueueHint: {
+    fontSize: 13,
+    marginBottom: 4,
+  },
+  input: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+  },
+  inputMultiline: {
+    minHeight: 72,
+    textAlignVertical: 'top',
+  },
+  formError: {
+    color: '#EF4444',
+    fontSize: 13,
+  },
+  createQueueBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    borderRadius: 10,
+    marginTop: 4,
+  },
+  createQueueBtnText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 15,
+  },
 });
 
 export default UserDashboard;

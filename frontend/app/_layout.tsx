@@ -13,6 +13,7 @@ export default function Layout() {
         <Stack.Screen name="dashboard" options={{ title: 'Dashboard', headerShown: false }} />
         <Stack.Screen name="admin" options={{ title: 'Admin Dashboard', headerShown: false }} />
         <Stack.Screen name="create-announcement" options={{ title: 'Create Announcement', headerShown: false }} />
+        <Stack.Screen name="feedback" options={{ title: 'Feedback', headerShown: false }} />
       </Stack>
     </ThemeProvider>
   );

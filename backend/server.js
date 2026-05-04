@@ -44,6 +44,10 @@ app.use('/api/notifications', notificationRoutes);
 const queueRoutes = require('./routes/queueRoutes');
 app.use('/api/queues', queueRoutes);
 
+// Feedback / reviews
+const feedbackRoutes = require('./routes/feedbackRoutes');
+app.use('/api/feedback', feedbackRoutes);
+
 // Connect to MongoDB and start server
 mongoose.connect(process.env.MONGO_URI, {
   serverSelectionTimeoutMS: 10000,

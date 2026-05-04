@@ -22,6 +22,9 @@ const Navbar = () => {
         <TouchableOpacity onPress={() => router.push('/dashboard')} style={styles.navLink}>
           <Text style={[styles.navLinkText, { color: theme.colors.subText }]}>Announcements</Text>
         </TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push('/feedback')} style={styles.navLink}>
+          <Text style={[styles.navLinkText, { color: theme.colors.subText }]}>Feedback</Text>
+        </TouchableOpacity>
         <TouchableOpacity 
           onPress={() => router.replace('/login')} 
           style={[styles.logoutBtn, { backgroundColor: theme.colors.deleteBtnBg }]}
